@@ -1,4 +1,10 @@
-# This Iteration
+# Current Iteration
+
+
+
+# Previous Iterations
+
+## 2026-12-03
 
 give me the syntax for rails scaffold generators for entities article and author.  an article belongs to an author / an author has many articles.  an article has the following attributes: title, body, published (boolean).  author has first name and last name
 

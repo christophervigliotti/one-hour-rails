@@ -21,3 +21,14 @@ When the user asks to archive and iterate, do these two steps, in order, and not
 2. **Archive the active code into `_multiverse/`.** Create `_multiverse/one-hour-rails-app-YYYY-MM-DD.zip` using today's date. Build it from a staging copy whose top-level folder is `one-hour-rails-app-YYYY-MM-DD/`, with the same exclusions as step 1. Don't zip the repo root directly.
 
 Don't commit, push, or run `db:reset` as part of this procedure. Don't change `you_can_get_with_this.md` or the rest of the root.
+
+## Clear out
+
+When the user asks to clear out, reduce the app to what `rails new` creates, and nothing else:
+
+1. **Back up the databases.** Copy `storage/` to the scratchpad before deleting anything, since the archive doesn't include it.
+2. **Delete this hour's generated work.** Remove the generated models, controllers, helpers, views, tests, fixtures, `db/migrate/`, and `db/schema.rb`. Remove the database files in `storage/`.
+3. **Restore `config/routes.rb`** to its committed version, which has no `resources` lines.
+4. **Keep the notes.** Leave `readme.md`, `you_can_get_with_this.md`, `directives.md`, and `cheatsheet.md` in place.
+
+Don't commit, push, or run `rails new`. Clearing out doesn't start a new iteration, so don't run `db:reset` or archive as part of it.
