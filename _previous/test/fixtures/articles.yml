@@ -2,10 +2,12 @@
 
 one:
   title: MyString
-  content: MyText
+  body: MyText
   published: false
+  author: one
 
 two:
   title: MyString
-  content: MyText
+  body: MyText
   published: false
+  author: two

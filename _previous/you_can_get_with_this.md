@@ -1,54 +1,58 @@
 # This Iteration
 
-## Goals N' Notes
+give me the syntax for rails scaffold generators for entities article and author.  an article belongs to an author / an author has many articles.  an article has the following attributes: title, body, published (boolean).  author has first name and last name
 
-Going to try to do less than I did with the previous iteration, focusing on doing more of it manually
+    Run the Author scaffold first, so its migration comes before the Article one that references it:
 
-1. generate a model for article and author
+    bin/rails generate scaffold Author first_name:string last_name:string
+    bin/rails generate scaffold Article title:string body:text published:boolean author:references
+    bin/rails db:reset (clear out the previous stuff)
+    bin/rails db:migrate
 
-```
-Notes from Nov 10th 
-    
-Notes from the other day 
-    DONE THU 5 min
-        uncomment the bcrypt gem and run bundle install
-        rails g model Author username:string password_digest:string  
-        rails db:migrate
-        rails g model Article title:string content:text published:boolean 
-    DONE FRI 10 min
-        add has_secure_password to Author model
-        define that an author has many articles (add has_many :articles to app/models/author.rb as a manual step.)
-        also belongs_to in the other direction, bruh
-        rails db:migrate again
-        in bin/rails console, create an author, create an article for them, and confirm author.articles returns it."
-            author = Author.create!(username: "chris", password: "secret", password_confirmation: "secret")
-            article = Article.create!(title: "My first article", content: "Hello from the console", published: true, author: author)
-            author.articles
-    NEXT SESSION THOUGHTS
-        should I add tests NOW?!
-            A spec written before you understand the code tends to get copied from a template instead of teaching you anything. 
-                ...so we will wait
-    NEXT SESSION TASKS
-        add to application.html.erb
-            <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.1.1/css/pico.min.css">
-        confirm base still works: bin/rails db:migrate, bin/rails server, load home page
-        articles index and show
-            bin/rails g controller Articles index show
-            resources :articles, only: [:index, :show] in config/routes.rb
-            index lists titles, show displays title, content, author username
-        validations on Article
-            validates :title, presence: true
-            validates :content, presence: true
-            try an invalid create in the console
-        quick RuboCop pass: bin/rubocop, fix offenses only in files touched today
-        published flag (column already exists as boolean)
-            migration to default to false: change_column_default :articles, :published, from: nil, to: false
-        basic "you aren't logged in" home page
-            root goes to home#index (or articles#index) with heading "You aren't logged in"
-            lists only published articles: Article.where(published: true)
-        not this session: RSpec, login, forms
-        fix the red system-test CI job (test/system dir is missing, so bin/rails test:system raises LoadError)
-            write one real system test: bin/rails g system_test articles (creates test/application_system_test_case.rb + test/system/articles_test.rb)
-            make it visit articles_path and assert_selector "h1"
-            run it locally: bin/rails test:system
-```
+        Two things the generators won't do for you:
+            author:references adds author_id and belongs_to :author to Article.     
+            Rails 5+ makes belongs_to required by default, so an article without an author won't save.
+            has_many on Author is a manual step. Add has_many :articles, dependent: :destroy to app/models/author.rb.
+            I haven't run any of these, since they touch the repo root. Say the word and I'll run them.
+
+            ^^ these are done now
+
+modified controller with...
+
+    private
+
+    def get_authors
+        @authors = Author.all
+    end    
+
+    before_action :get_authors, only: %i[new edit create update]
+
+start the app 
+    bin/dev
+
+author crud is dialed in
+article new needs help
+
+changes 
+    view
+        form 
+            <%= form.collection_select :author_id, @authors, :id, :last_name %>
+it works 
+changes
+    author model
+        def full_name
+            "#{first_name} #{last_name}"
+        end
+
+    articles _form partial
+        <%= form.collection_select :author_id, @authors, :id, :full_name %>
+works
+changes
+    <%= article.author.full_name %>
+works
+now author name displays and not the id
+added some css and learned how to add a header and footer
+will do one micro task with routes then call this hour done
+    set the default route
+    changed the links from hard-coded to link_to
+done
